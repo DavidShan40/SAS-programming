@@ -1,0 +1,219 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* small sample of the clients / projects / time tables the script reads */
+5          libname mylib "./";
+NOTE: Library MYLIB assigned path=./.
+6          data mylib.clients;
+7            input LastName :$12. FirstName :$12. @@;
+8            datalines;
+10         ;
+11         run;
+
+NOTE: The data set MYLIB.CLIENTS has 8 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+12         data mylib.projects;
+13           input ProjectID LastName :$12. FirstName :$12. Title :$20.;
+14           datalines;
+21         ;
+22         run;
+
+NOTE: The data set MYLIB.PROJECTS has 6 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+23         data mylib.time;
+24           input ProjectID date :date9. hours;
+25           format date date9.;
+26           datalines;
+37         ;
+38         run;
+
+NOTE: The data set MYLIB.TIME has 10 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+39
+40         %let path=./;
+41         * 3.1;
+42         libname mylib "&path.";
+NOTE: Library MYLIB assigned path=./.
+43         proc sort DATA = mylib.clients OUT=cilents NODUPKEY;
+44         BY LastName Firstname;
+45         RUN;
+NOTE: There were 8 observations read from the data set MYLIB.CLIENTS.
+NOTE: 2 observations with duplicate key values were deleted.
+NOTE: The data set WORK.CILENTS has 6 observations and 2 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+46         * when sort clients, 2 records found and removed from the dataset (from 173 to 171);
+47
+48         proc sort DATA = mylib.projects OUT=projects NODUPKEY;
+49         BY ProjectID;
+50         RUN;
+NOTE: There were 6 observations read from the data set MYLIB.PROJECTS.
+NOTE: 0 observations with duplicate key values were deleted.
+NOTE: The data set WORK.PROJECTS has 6 observations and 4 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+51         * when sort projects, 0 records found and removed from the dataset;
+52
+53         * 3.2;
+54         proc means data=mylib.time Noprint NWAY;
+55         var date hours;
+56         class ProjectID;
+57         output out = time_summary MAX(date)= MIN(date)= SUM(hours)=/ AUTONAME;
+58         run;
+NOTE: The data set WORK.TIME_SUMMARY has 6 observations and 6 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+59
+60         data projects;
+61         set time_summary;
+62         MERGE projects (IN=in1) time_summary (IN=in2);
+63         by ProjectID;
+64         drop _TYPE_ _FREQ_;
+65         if in2 =1;
+66         output;
+67         run;
+
+NOTE: There were 6 observations read from the data set WORK.TIME_SUMMARY.
+NOTE: There were 6 observations read from the data set WORK.PROJECTS.
+NOTE: There were 6 observations read from the data set WORK.TIME_SUMMARY.
+NOTE: The data set WORK.PROJECTS has 6 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+68
+69         title 'question 3.2';
+70         proc print data = projects;
+71         run;
+
+NOTE: There were 6 observations read from the data set WORK.PROJECTS.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+72
+73         * 3.3;
+74         proc means data=projects Noprint NWAY;
+75         var ProjectID hours_Sum;
+76         class LastName Firstname;
+77         output out = projects_summary N(ProjectID)= SUM(hours_Sum)= / AUTONAME;
+78         run;
+NOTE: The data set WORK.PROJECTS_SUMMARY has 5 observations and 6 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+79
+80         data clients;
+81         set projects_summary;
+82         MERGE mylib.clients (IN=in1) projects_summary (IN=in2);
+83         by LastName Firstname;
+84         if in2 =1;
+85         output;
+86         drop _TYPE_ _FREQ_;
+87         run;
+
+NOTE: There were 5 observations read from the data set WORK.PROJECTS_SUMMARY.
+NOTE: There were 5 observations read from the data set MYLIB.CLIENTS.
+NOTE: There were 4 observations read from the data set WORK.PROJECTS_SUMMARY.
+NOTE: The data set WORK.CLIENTS has 5 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+88
+89         title 'question 3.3';
+90         proc print data = clients;
+91         run;
+
+NOTE: There were 5 observations read from the data set WORK.CLIENTS.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+92
+93         * 3.4;
+94         * client.html;
+95         DATA _NULL_;
+96            SET clients;
+97            FILE "&path.Clients.html";
+98            format days 8.1;
+99            days = round(hours_Sum_Sum/7.5, 0.1);
+100           IF _N_ = 1 THEN PUT '<b><h1 ALIGN=CENTER> Client Report </h1></b>';
+101           PUT '<a href="Projects.html#'Lastname FirstName +(-1)'"> '
+102           	   LastName +(-1) ', ' FirstName '</a> 'ProjectID_N
+103           	   'project(s) totaling ' days 'days.'
+104               '<br> ';
+105        RUN;
+NOTE: Writing to file './Clients.html' (/tmp/work/r_e09830439eab4d948d67a9428c328cb6/Clients.html)
+
+NOTE: There were 5 observations read from the data set WORK.CLIENTS.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+106
+107        * Projects.html;
+108        proc sort DATA = projects;
+109        BY LastName FirstName;
+110        RUN;
+NOTE: There were 6 observations read from the data set WORK.PROJECTS.
+NOTE: The data set WORK.PROJECTS has 6 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+111
+112        DATA _NULL_;
+113           SET projects;
+114           FILE "&path.Projects.html";
+115           if missing(Lastname) | missing(FirstName) then delete;
+116           format days 8.1 date_Min date_Max WORDDATE.;
+117           days = round(hours_Sum/7.5, 0.1);
+118           IF _N_ = 1 THEN PUT '<b><h1 ALIGN=CENTER> Projects by Client </h1></b>';
+119           BY Lastname FirstName;
+120           * only put name when it's the 1st occurance;
+121           IF first.Lastname & first.FirstName THEN PUT
+122           	   '<a name="'Lastname FirstName +(-1) '"></a>'/
+123           	   '<h2>'Lastname +(-1) ', ' FirstName '</h2>';
+124           PUT '<b>' Title +(-1) ': </b>' days 'days between '
+125               date_Min 'and ' date_Max +(-1) ".<br> <br>" /;
+126        run;
+NOTE: Writing to file './Projects.html' (/tmp/work/r_e09830439eab4d948d67a9428c328cb6/Projects.html)
+
+NOTE: There were 6 observations read from the data set WORK.PROJECTS.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+127

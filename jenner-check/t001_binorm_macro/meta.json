@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_binorm_macro",
+  "source_file": "Exercise 1.sas",
+  "source_blob_sha": "d52132435ab56d6e418cdbef9df112607926c516",
+  "source_commit": "06cad96f23749adf57620cb0e259f73cf772b572",
+  "notes": "Their %binorm bivariate-normal simulation macro, run with the script's own %binorm calls (section 4a onward, unmodified); seed=0 draws are random so the listing is not pinned."
+}

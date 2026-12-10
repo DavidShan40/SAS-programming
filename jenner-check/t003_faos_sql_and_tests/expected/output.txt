@@ -1,0 +1,258 @@
+                          2a: total number of patients with at least one row in the FAOS table                         1
+                                                                                 06:33 Thursday, December 10, 2026
+
+num_patients
+------------
+          20
+
+                                                      503 patients
+                       2b: any patients in the FAOS table without an entry in the BASELINE table                       2
+                                                                                 06:33 Thursday, December 10, 2026
+
+num_patients_noentry
+--------------------
+                   0
+
+                         no patients in the FAOS table without an entry in the BASELINE table.
+2c: number of patients in each treatment group with an observation in the BASELINE table but no non-missing 6-month value in the FAOS table 3
+                                                                                 06:33 Thursday, December 10, 2026
+
+TreatmentGroup  num_FAO_missing
+-------------------------------
+Control                       1
+
+                         number of people with FAO missing, for each group there is one record.
+         2e: every row in the FAOS table where an Assessment_DT is less than the Triage_DT for a given patient         4
+                                                                                 06:33 Thursday, December 10, 2026
+
+Patient_ID  Triage_DT  Assessment_DT     Month
+----------------------------------------------
+        12  06FEB2019      01JAN2019         0
+
+                                              totally 5 records with error
+2f: A count of the number of patients who have an inconsistency in the order of their Month and Assessment_DT variables in the FAOS table 5
+                                                                                 06:33 Thursday, December 10, 2026
+
+count_ID
+--------
+       1
+
+                                              totally 5 records with error
+2g: Table for A count of the number of patients who have an inconsistency in the order of their Month and Assessment_DT variables in the FAOS table 6
+                                                                                 06:33 Thursday, December 10, 2026
+
+Patient_ID     Month  Assessment_DT
+-----------------------------------
+        15         6      16FEB2019
+        15         0      17FEB2019
+
+                                   all records for patients with inconsistency error
+2g: Table for A count of the number of patients who have an inconsistency in the order of their Month and Assessment_DT variables in the FAOS table 7
+                                                                                 06:33 Thursday, December 10, 2026
+
+                                                   The CORR Procedure
+
+                                   3  Variables:  FAOS_baseline FAOS_6   change_FAOS
+
+
+                                                   Simple Statistics
+
+                  Variable              N        Mean     Std Dev         Sum     Minimum     Maximum
+
+                  FAOS_baseline        20    51.40000     6.72309        1028    41.00000    62.00000
+                  FAOS_6               19    62.76842     8.05957        1193    51.00000    81.60000
+                  change_FAOS          19    10.92632     4.97961   207.60000     4.00000    21.60000
+
+
+                                           Pearson Correlation Coefficients
+                                              Prob > |r| under H0: Rho=0
+                                                 Number of Observations
+
+                                               FAOS_baseline        FAOS_6   change_FAOS
+
+                                FAOS_baseline        1.00000       0.78695      -0.05208
+                                                                    <.0001        0.8323
+                                                          20            19            19
+
+                                FAOS_6               0.78695       1.00000       0.57519
+                                                      <.0001                      0.0100
+                                                          19            19            19
+
+                                change_FAOS         -0.05208       0.57519       1.00000
+                                                      0.8323        0.0100
+                                                          19            19            19
+
+                                   all records for patients with inconsistency error
+2g: Table for A count of the number of patients who have an inconsistency in the order of their Month and Assessment_DT variables in the FAOS table 8
+                                                                                 06:33 Thursday, December 10, 2026
+
+                                                  The TTEST Procedure
+                                                   Variable:  FAOS_6
+
+               TreatmentGroup  Method                N      Mean   Std Dev   Std Err   Minimum   Maximum
+               --------------  -------------  --------  --------  --------  --------  --------  --------
+               Control                               9   61.2222    6.7041    2.2347   52.0000   71.0000
+               Physio                               10   64.1600    9.2423    2.9227   51.0000   81.6000
+               Diff (1-2)      Pooled                    -2.9378    8.1470    3.7433                    
+               Diff (1-2)      Satterthwaite             -2.9378              3.6791                    
+
+               TreatmentGroup  Method             Mean     95% CL Mean       Std Dev    95% CL Std Dev  
+               --------------  -------------  --------  --------  --------  --------  --------  --------
+               Control                         61.2222   56.0690   66.3754    6.7041    4.5283   12.8434
+               Physio                          64.1600   57.5484   70.7716    9.2423    6.3572   16.8729
+               Diff (1-2)      Pooled          -2.9378  -10.8354    4.9598    8.1470    6.1134   12.2135
+               Diff (1-2)      Satterthwaite   -2.9378  -10.7246    4.8491                              
+
+                                 Method         Variances        DF   t Value  Pr > |t|
+                                 -------------  ---------  --------  --------  --------
+                                 Pooled         Equal            17     -0.78    0.4434
+                                 Satterthwaite  Unequal      16.323     -0.80    0.4360
+
+                                                 Equality of Variances              
+
+                                    Method      Num DF    Den DF   F Value    Pr > F
+                                    --------  --------  --------  --------  --------
+                                    Folded F         9         8      1.90    0.3783
+
+
+                                                 Variable:  change_FAOS
+
+               TreatmentGroup  Method                N      Mean   Std Dev   Std Err   Minimum   Maximum
+               --------------  -------------  --------  --------  --------  --------  --------  --------
+               Control                               9    7.6667    2.3452    0.7817    4.0000   11.0000
+               Physio                               10   13.8600    4.9514    1.5658    7.2000   21.6000
+               Diff (1-2)      Pooled                    -6.1933    3.9455    1.8129                    
+               Diff (1-2)      Satterthwaite             -6.1933              1.7501                    
+
+               TreatmentGroup  Method             Mean     95% CL Mean       Std Dev    95% CL Std Dev  
+               --------------  -------------  --------  --------  --------  --------  --------  --------
+               Control                          7.6667    5.8640    9.4694    2.3452    1.5841    4.4929
+               Physio                          13.8600   10.3180   17.4020    4.9514    3.4057    9.0393
+               Diff (1-2)      Pooled          -6.1933  -10.0181   -2.3686    3.9455    2.9607    5.9149
+               Diff (1-2)      Satterthwaite   -6.1933   -9.9704   -2.4163                              
+
+                                 Method         Variances        DF   t Value  Pr > |t|
+                                 -------------  ---------  --------  --------  --------
+                                 Pooled         Equal            17     -3.42    0.0033
+                                 Satterthwaite  Unequal      13.128     -3.54    0.0036
+
+                                                 Equality of Variances              
+
+                                    Method      Num DF    Den DF   F Value    Pr > F
+                                    --------  --------  --------  --------  --------
+                                    Folded F         9         8      4.46    0.0468
+
+
+                                   all records for patients with inconsistency error
+2g: Table for A count of the number of patients who have an inconsistency in the order of their Month and Assessment_DT variables in the FAOS table 9
+                                                                                 06:33 Thursday, December 10, 2026
+
+                                                 The NPAR1WAY Procedure
+                                  Wilcoxon Scores (Rank Sums) for Variable change_FAOS                  
+                                         Classified by Variable TreatmentGroup                          
+
+                TreatmentGroup         N  Sum of Scores  Expected Under H0  Std Dev Under H0  Mean Score
+                --------------  --------  -------------  -----------------  ----------------  ----------
+                Control                9        57.0000            90.0000           12.1936      6.3333
+                Physio                10       133.0000           100.0000           12.1936     13.3000
+
+                                           Average scores were used for ties.
+
+                                                Wilcoxon Two-Sample Test          
+
+                                      Statistic                              Value
+                                      ----------------------------------  --------
+                                      Statistic (S)                        57.0000
+                                      Z                                    -2.6653
+                                      One-Sided Pr < Z                      0.0038
+                                      Two-Sided Pr > |Z|                    0.0077
+                                      t Approximation One-Sided Pr < Z      0.0079
+                                      t Approximation Two-Sided Pr > |Z|    0.0158
+
+                                       Z includes a continuity correction of 0.5.
+
+                                                  Kruskal-Wallis Test   
+
+                                               Statistic           Value
+                                               ---------------  --------
+                                               Chi-Square         7.3242
+                                               DF                      1
+                                               Pr > Chi-Square    0.0068
+
+
+                                   all records for patients with inconsistency error
+2g: Table for A count of the number of patients who have an inconsistency in the order of their Month and Assessment_DT variables in the FAOS table 10
+                                                                                 06:33 Thursday, December 10, 2026
+
+                                                  The Mixed Procedure
+                                                   Model Information           
+
+                                         Data Set                     WORK.FAOS
+                                         Dependent Variable         change_FAOS
+                                         Covariance Structure          Diagonal
+                                         Estimation Method                 REML
+                                         Residual Variance Method       Profile
+                                         Fixed Effects SE Method    Model-Based
+                                         Degrees of Freedom Method     Residual
+
+                                                Class Level Information         
+
+                                        Class             Levels  Values        
+                                        --------------  --------  --------------
+                                        TreatmentGroup         2  Control Physio
+
+                                                      Dimensions           
+
+                                            Covariance Parameters         1
+                                            Columns in X                  4
+                                            Columns in Z                  0
+                                            Subjects                      1
+                                            Max Obs per Subject          19
+
+                                                Number of Observations          
+
+                                       Number of Observations Read            20
+                                       Number of Observations Used            19
+                                       Number of Observations Not Used         1
+
+                                               Convergence criteria met.
+
+
+                                             Covariance Parameter Estimates
+
+                                             Cov Parm  Estimate
+                                             --------  --------
+                                             Residual   16.1841
+
+                                                     Fit Statistics          
+
+                                           Statistic                    Value
+                                           ------------------------  --------
+                                           -2 Res Log Likelihood        101.0
+                                           AIC (Smaller is Better)      103.0
+                                           AICC (Smaller is Better)     103.3
+                                           BIC (Smaller is Better)      103.8
+
+                                             Type 2 Tests of Fixed Effects             
+
+                                 Effect            Num DF    Den DF   F Value    Pr > F
+                                 --------------  --------  --------  --------  --------
+                                 FAOS_baseline          1        16      0.35    0.5612
+                                 TreatmentGroup         1        16     11.50    0.0037
+
+                                                  Least Squares Means                          
+                                                 Effect=TreatmentGroup                         
+
+                         TreatmentGroup  Estimate  Standard Error        DF   t Value  Pr > |t|
+                         --------------  --------  --------------  --------  --------  --------
+                         Control           7.5157          1.3649        16      5.51    <.0001
+                         Physio           13.9958          1.2926        16     10.83    <.0001
+
+                                          Differences of Least Squares Means                           
+                                                 Effect=TreatmentGroup                                 
+
+                TreatmentGroup  _TreatmentGroup  Estimate  Standard Error        DF   t Value  Pr > |t|
+                --------------  ---------------  --------  --------------  --------  --------  --------
+                Control         Physio            -6.4801          1.9106        16     -3.39    0.0037
+
+                                   all records for patients with inconsistency error

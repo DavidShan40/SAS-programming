@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_clients_projects_report",
+  "source_file": "Exercise 1.sas",
+  "source_blob_sha": "d52132435ab56d6e418cdbef9df112607926c516",
+  "source_commit": "06cad96f23749adf57620cb0e259f73cf772b572",
+  "notes": "Question 3 (merge clients/projects/time, PROC MEANS, HTML report via DATA _NULL_). Edits: path set to ./ and small sample clients/projects/time tables created in autoexec.sas."
+}

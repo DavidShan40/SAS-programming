@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_faos_sql_and_tests",
+  "source_file": "Exercise 2.sas",
+  "source_blob_sha": "7eb978aef2419aa63afb2449e7693d5695f3bd16",
+  "source_commit": "06cad96f23749adf57620cb0e259f73cf772b572",
+  "notes": "Question 2 (PROC SQL checks, except 2d) and question 3 (CORR, TTEST, NPAR1WAY, MIXED). Edits: path set to ./ and small deterministic FAOS/BASELINE tables created in autoexec.sas; step 2d omitted."
+}

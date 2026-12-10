@@ -1,0 +1,138 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* small deterministic stand-in for the RCT table the script imports from ExerciseRCT.xlsx */
+5          data RCT;
+6            do id = 1 to 32;
+7              GroupNum = 1 + mod(id, 4);
+8              SEX = 1 + mod(floor(id / 4), 2);
+9              VO2MAXV00 = 2 + mod(id * 7, 13) / 10 + SEX * 0.5;
+10             VO2MAXV04 = VO2MAXV00 + (GroupNum - 1) * 0.05 + mod(id, 3) / 20 - 0.05;
+11             VO2MAXV08 = VO2MAXV00 + (GroupNum - 1) * 0.08 + mod(id, 5) / 25 - 0.05;
+12             VO2MAXV16 = VO2MAXV00 + (GroupNum - 1) * 0.10 + mod(id, 4) / 20 - 0.05;
+13             VO2MAXV24 = VO2MAXV00 + (GroupNum - 1) * 0.12 + mod(id, 7) / 30 - 0.08;
+14             if mod(id, 11) = 0 then VO2MAXV24 = .;
+15             output;
+16           end;
+17         run;
+
+NOTE: The data set WORK.RCT has 32 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+18
+19         DATA VO2max;
+20         SET RCT;
+21         VO2MAXV00_04 = VO2MAXV04 - VO2MAXV00;
+22         VO2MAXV00_08 = VO2MAXV08 - VO2MAXV00;
+23         VO2MAXV00_16 = VO2MAXV16 - VO2MAXV00;
+24         VO2MAXV00_24 = VO2MAXV24 - VO2MAXV00;
+25         run;
+NOTE: Missing values were generated as a result of performing an operation on missing values.
+      Each place is given by: (Number of times) at (Line):(Column).
+      2 at 24:26
+
+NOTE: There were 32 observations read from the data set WORK.RCT.
+NOTE: The data set WORK.VO2MAX has 32 observations and 12 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+26
+27         * 2b;
+28         * data sort by GroupNum;
+29         proc sort DATA = VO2max OUT=VO2max_sort;
+30         BY GroupNum;
+31         RUN;
+NOTE: There were 32 observations read from the data set WORK.VO2MAX.
+NOTE: The data set WORK.VO2MAX_SORT has 32 observations and 12 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+32
+33         * change the display of GroupNum variable;
+34         proc Format;
+35         value Group_Num
+36          	1 = 'Control'
+37          	2 = 'LALI'
+38          	3 = 'HALI'
+39         	4 = 'HAHI';
+40         run;
+NOTE: Format GROUP_NUM has been output.
+NOTE: PROCEDURE FORMAT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+41
+42         data VO2max_sort;
+43         set VO2max_sort;
+44         IF VO2MAXV00_24 ^= . then Nobs = 1;
+45         	else Nobs = 0;
+46         run;
+
+NOTE: There were 32 observations read from the data set WORK.VO2MAX_SORT.
+NOTE: The data set WORK.VO2MAX_SORT has 32 observations and 13 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+47
+48         PROC SGPANEL DATA=VO2max_sort;
+49         PANELBY SEX;
+50         format GroupNum Group_Num.; * change the display of GroupNum variable;
+51         VBOX VO2MAXV00_24 / category = GroupNum;
+52         ROWAXIS VALUES=(-1 to 1.5 by 0.5) GRID label = "24-week change in VO2max (L/min)";
+53         COLAXIS label = "Treatment Group";
+54         REfline 0 / axis=y LINEATTRS=(PATTERN=dot COLOR=red);
+55         colaxistable Nobs/ STAT = SUM;
+56         RUN;
+NOTE: Listing image output written to ./ods_output/sgpanel.svg.
+NOTE: PROCEDURE SGPANEL used (Total process time):
+      real time           0.15 seconds
+      cpu time            0.13 seconds
+      
+
+57
+58         * 2(c);
+59
+60         * data sort by GroupNum and SEX;
+61         proc sort DATA = VO2max_sort OUT=VO2max_sort;
+62         BY descending SEX GROUPNum;
+63         RUN;
+NOTE: There were 32 observations read from the data set WORK.VO2MAX_SORT.
+NOTE: The data set WORK.VO2MAX_SORT has 32 observations and 13 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+64
+65         PROC TABULATE DATA=VO2max_sort ORDER=DATA;
+66         format GroupNum Group_Num.; * change the display of GroupNum variable;
+67         class GROUPNum SEX;
+68         VAR VO2MAXV00 VO2MAXV00_04 VO2MAXV00_08 VO2MAXV00_16 VO2MAXV00_24;
+69         TABLE ((ALL="Overall" SEX="By Sex") * (VO2MAXV00 VO2MAXV00_04 VO2MAXV00_08 VO2MAXV00_16 VO2MAXV00_24)),
+70         	(ALL="Total" * N(GROUPNum)* (N MEAN STD = "SE")) / box="VO2max (L/min)" MISSTEXT='NA';
+71         LABEL GROUPNum = 'Treatment Group'
+72         	VO2MAXV00 = 'Baseline'
+73         	VO2MAXV00_04 = 'Change at 4 weeks'
+74         	VO2MAXV00_08 = 'Change at 8 weeks'
+75         	VO2MAXV00_16 = 'Change at 16 weeks'
+76         	VO2MAXV00_24 = 'Change at 24 weeks';
+77         footnote "SE-Standard Error, LALI-low amount at low intensity, HALI-low amount at low intensity, HAHI-high amount at high intensity, NA-not assessed";
+78         run;
+NOTE: PROCEDURE TABULATE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+79         * after question 2, before 3.1, delete footnote for further output;
+80         footnote;

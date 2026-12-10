@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-10T06:34:01.199544Z",
+  "_captured_run_id": "r_f5d3e20f835449889c89ae4fc2b9bb36",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: PROCEDURE SGPANEL used (Total process time):",
+    "NOTE: PROCEDURE TABULATE used (Total process time):"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

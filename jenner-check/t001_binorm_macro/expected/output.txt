@@ -1,0 +1,125 @@
+---------------------------------- simnum=1 ----------------------------------
+                                                    Plot of y vs. x              06:33 Thursday, December 10, 2026     2
+                                     n=100000, X~N(0, 1), Y~N(0, 1), corr(x, y) = 0
+
+                                                   The CORR Procedure
+
+                                               2  Variables:  x        y
+
+
+                                                   Simple Statistics
+
+                     Variable         N        Mean     Std Dev      Median     Minimum     Maximum
+
+                     x              100    -0.19087     1.10550    -0.07388    -3.74599     2.36568
+                     y              100     0.05764     0.82343     0.02061    -2.02310     1.80182
+
+
+                                       Pearson Correlation Coefficients, N = 100
+                                              Prob > |r| under H0: Rho=0
+
+                                                           x             y
+
+                                             x       1.00000      -0.06352
+                                                                    0.5301
+
+                                             y      -0.06352       1.00000
+                                                      0.5301
+
+
+                                       Spearman Correlation Coefficients, N = 100
+                                              Prob > |r| under H0: Rho=0
+
+                                                           x             y
+
+                                             x       1.00000      -0.04224
+                                                                    0.6764
+
+                                             y      -0.04224       1.00000
+                                                      0.6764
+---------------------------------- simnum=1 ----------------------------------
+                                                    Plot of y vs. x              06:33 Thursday, December 10, 2026     3
+                                     n=100000, X~N(0, 1), Y~N(0, 1), corr(x, y) = 0
+
+                                                   The CORR Procedure
+
+                                               2  Variables:  x        y
+
+
+                                                   Simple Statistics
+
+                     Variable         N        Mean     Std Dev      Median     Minimum     Maximum
+
+                     x              100    -0.19087     1.10550    -0.07388    -3.74599     2.36568
+                     y              100     0.05764     0.82343     0.02061    -2.02310     1.80182
+
+
+                                       Pearson Correlation Coefficients, N = 100
+                                              Prob > |r| under H0: Rho=0
+
+                                                           x             y
+
+                                             x       1.00000      -0.06352
+                                                                    0.5301
+
+                                             y      -0.06352       1.00000
+                                                      0.5301
+
+
+                                       Spearman Correlation Coefficients, N = 100
+                                              Prob > |r| under H0: Rho=0
+
+                                                           x             y
+
+                                             x       1.00000      -0.04224
+                                                                    0.6764
+
+                                             y      -0.04224       1.00000
+                                                      0.6764
+---------------------------------- simnum=1 ----------------------------------
+                                                    Plot of y vs. x              06:33 Thursday, December 10, 2026     4
+                                    n=100000, X~N(0, 1), Y~N(0, 1), corr(x, y) = 0.2
+
+                                                   The CORR Procedure
+
+                                               2  Variables:  x        y
+
+
+                                                   Simple Statistics
+
+                     Variable         N        Mean     Std Dev      Median     Minimum     Maximum
+
+                     x              100    -0.19087     1.10550    -0.07388    -3.74599     2.36568
+                     y              100     0.01830     0.82289    -0.06544    -2.01618     2.08616
+
+
+                                       Pearson Correlation Coefficients, N = 100
+                                              Prob > |r| under H0: Rho=0
+
+                                                           x             y
+
+                                             x       1.00000       0.20641
+                                                                    0.0394
+
+                                             y       0.20641       1.00000
+                                                      0.0394
+
+
+                                       Spearman Correlation Coefficients, N = 100
+                                              Prob > |r| under H0: Rho=0
+
+                                                           x             y
+
+                                             x       1.00000       0.21981
+                                                                    0.0280
+
+                                             y       0.21981       1.00000
+                                                      0.0280
+---------------------------------- simnum=1 ----------------------------------
+---------------------------------- simnum=1 ----------------------------------
+---------------------------------- simnum=1 ----------------------------------
+---------------------------------- simnum=1 ----------------------------------
+---------------------------------- simnum=1 ----------------------------------
+---------------------------------- simnum=2 ----------------------------------
+---------------------------------- simnum=1 ----------------------------------
+---------------------------------- simnum=2 ----------------------------------

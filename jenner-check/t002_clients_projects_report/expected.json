@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-10T06:33:58.124016Z",
+  "_captured_run_id": "r_e09830439eab4d948d67a9428c328cb6",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.CLIENTS has 5 observations and 4 variables.",
+    "NOTE: Writing to file './Clients.html'",
+    "NOTE: Writing to file './Projects.html'"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
