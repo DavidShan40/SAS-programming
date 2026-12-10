@@ -1,0 +1,24 @@
+                                                      question 3.2               06:33 Thursday, December 10, 2026     1
+
+                          Project                              hours_    Last     First
+                   Obs       ID       date_Max     date_Min      Sum     Name     Name     Title
+
+                    1        1       03JAN2020    02JAN2020     13.5     Adams    Ann      Website
+                    2        2       15JAN2020    10JAN2020     15.5     Baker    Bob      Audit
+                    3        3       05FEB2020    05FEB2020      4.0     Chen     Cara     Survey
+                    4        4       20FEB2020    06FEB2020     15.0     Chen     Cara     Dashboard
+                    5        5       01MAR2020    01MAR2020      3.0     Davis    Dan      Migration
+                    6        6       12MAR2020    09MAR2020     12.5     Fox      Finn     Training
+
+                                                      question 3.3               06:33 Thursday, December 10, 2026     2
+
+                                                                           hours_
+                                              Last     First    Project     Sum_
+                                       Obs    Name     Name       ID_N       Sum
+
+                                        1     Adams    Ann         1        13.5
+                                        2     Baker    Bob         1        15.5
+                                        3     Baker    Bob         2        19.0
+                                        4     Chen     Cara        2        19.0
+                                        5     Davis    Dan         1         3.0
+

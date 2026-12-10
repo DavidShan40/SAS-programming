@@ -1,0 +1,274 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          *4(a);
+5          %macro binorm(mux = 0, muy = 0, stdx = 1, stdy = 1, rho = 0, seed = 0, n = 100,
+6              sims = 1, outdata = binorm, plot = 'N');
+7          data &outdata;
+8          call STREAMINIT(&seed);
+9          do simnum = 1 to &sims;
+10         	do n = 1 to &n;
+11         		x = rand('NORMAL', &mux, &stdx);
+12         		y = rand('NORMAL', &muy, &stdy);
+13         		y = &rho * x + sqrt(1 - &rho ** 2) * y;
+14         		output;
+15         	end;
+16         end;
+17         drop n;
+18
+19         * create scatter plots;
+20         %local n mux muy stdx stdy rho n sims;
+21
+22         if (substr(&plot,1,1) = 'Y' | substr(&plot,1,1) = 'y') then do;
+23         call execute("title 'Plot of y vs. x';");
+24         call execute("title2 'n=&n, X~N(&mux, &stdx), Y~N(&muy, &stdy), corr(x, y) = &rho';");
+25         call execute("PROC SGPLOT DATA=&outdata;");
+26         call execute("SCATTER X=x Y=y;");
+27         call execute("BY simnum;");
+28         call execute("run;");
+29         end;
+30         run;
+31         %mend binorm;
+32
+33         * make sure file name for simulation and proc corr are the same;
+34         %let binorm = %str(binorm);
+35         * change graph setting for all plots;
+36         %let plot = %str('Yaaaa');
+37
+38         * try a couple of settings;
+39         *1);
+40         %binorm(n = 100000, outdata = &binorm, plot = &plot);
+1         +title 'Plot of y vs. x';
+2         +title2 'n=100000, X~N(0, 1), Y~N(0, 1), corr(x, y) = 0';
+3         +PROC SGPLOT DATA=binorm;
+4         +SCATTER X=x Y=y;
+5         +BY simnum;
+6         +run;
+
+NOTE: The data set WORK.BINORM has 1000 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.34 seconds
+      cpu time            0.34 seconds
+      
+
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.14 seconds
+      cpu time            0.12 seconds
+      
+
+41
+42         proc corr data = &binorm SPEARMAN PEARSON;
+43         VAR x y;
+44         run;
+NOTE: PROCEDURE CORR used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+45         * from Pearson Correlation Coefficients, for the first setting with default,
+46         the generated estimates are close to my parameter settings, since they are both close to 0.;
+47
+48         *2);
+49
+50         %binorm(n = 100000, sims = 2, outdata = &binorm,plot = &plot);
+1         +title 'Plot of y vs. x';
+2         +title2 'n=100000, X~N(0, 1), Y~N(0, 1), corr(x, y) = 0';
+3         +PROC SGPLOT DATA=binorm;
+4         +SCATTER X=x Y=y;
+5         +BY simnum;
+6         +run;
+
+NOTE: The data set WORK.BINORM has 1000 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.66 seconds
+      cpu time            0.66 seconds
+      
+
+NOTE: Listing image output written to ./ods_output/sgplot1.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.08 seconds
+      
+
+51
+52         proc corr data = &binorm SPEARMAN PEARSON;
+53         VAR x y;
+54         run;
+NOTE: PROCEDURE CORR used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+55         * from Pearson Correlation Coefficients, for the second setting with sims = 2,
+56         the generated estimates are close to my parameter settings, since they are both close to 0.;
+57
+58         *3);
+59
+60         %binorm(rho = 0.2,n = 100000, outdata = &binorm,plot = &plot);
+1         +title 'Plot of y vs. x';
+2         +title2 'n=100000, X~N(0, 1), Y~N(0, 1), corr(x, y) = 0.2';
+3         +PROC SGPLOT DATA=binorm;
+4         +SCATTER X=x Y=y;
+5         +BY simnum;
+6         +run;
+
+NOTE: The data set WORK.BINORM has 1000 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.32 seconds
+      cpu time            0.33 seconds
+      
+
+NOTE: Listing image output written to ./ods_output/sgplot2.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.08 seconds
+      
+
+61
+62         proc corr data = &binorm SPEARMAN PEARSON;
+63         VAR x y;
+64         run;
+NOTE: PROCEDURE CORR used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+65         * from Pearson Correlation Coefficients, for the third setting with rho = 0.2,
+66         the generated estimates are close to my parameter settings, since they are both close to 0.2.;
+67
+68         * From above, when x and y are standard normal variables,
+69         the generated estimates are close to my parameter settings.;
+70
+71         *default settings except turn the plot option,
+72         run for correlations 0, 0.2, 0.5 and 0.9 respectively;
+73         %binorm(rho = 0, plot = &plot);
+1         +title 'Plot of y vs. x';
+2         +title2 'n=100, X~N(0, 1), Y~N(0, 1), corr(x, y) = 0';
+3         +PROC SGPLOT DATA=binorm;
+4         +SCATTER X=x Y=y;
+5         +BY simnum;
+6         +run;
+
+NOTE: The data set WORK.BINORM has 100 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: Listing image output written to ./ods_output/sgplot3.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.08 seconds
+      
+
+74         %binorm(rho = 0.2, plot = &plot);
+1         +title 'Plot of y vs. x';
+2         +title2 'n=100, X~N(0, 1), Y~N(0, 1), corr(x, y) = 0.2';
+3         +PROC SGPLOT DATA=binorm;
+4         +SCATTER X=x Y=y;
+5         +BY simnum;
+6         +run;
+
+NOTE: The data set WORK.BINORM has 100 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: Listing image output written to ./ods_output/sgplot4.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.08 seconds
+      
+
+75         %binorm(rho = 0.5, plot = &plot);
+1         +title 'Plot of y vs. x';
+2         +title2 'n=100, X~N(0, 1), Y~N(0, 1), corr(x, y) = 0.5';
+3         +PROC SGPLOT DATA=binorm;
+4         +SCATTER X=x Y=y;
+5         +BY simnum;
+6         +run;
+
+NOTE: The data set WORK.BINORM has 100 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: Listing image output written to ./ods_output/sgplot5.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.08 seconds
+      
+
+76         %binorm(rho = 0.9, plot = &plot);
+1         +title 'Plot of y vs. x';
+2         +title2 'n=100, X~N(0, 1), Y~N(0, 1), corr(x, y) = 0.9';
+3         +PROC SGPLOT DATA=binorm;
+4         +SCATTER X=x Y=y;
+5         +BY simnum;
+6         +run;
+
+NOTE: The data set WORK.BINORM has 100 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: Listing image output written to ./ods_output/sgplot6.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.08 seconds
+      
+
+77         *five simulations of sample size 50 with plots for correlations 0 and 0.2;
+78         %binorm(n = 50, sims = 5, rho = 0, plot = &plot);
+1         +title 'Plot of y vs. x';
+2         +title2 'n=50, X~N(0, 1), Y~N(0, 1), corr(x, y) = 0';
+3         +PROC SGPLOT DATA=binorm;
+4         +SCATTER X=x Y=y;
+5         +BY simnum;
+6         +run;
+
+NOTE: The data set WORK.BINORM has 250 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: Listing image output written to ./ods_output/sgplot7.svg.
+NOTE: Listing image output written to ./ods_output/sgplot8.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.15 seconds
+      cpu time            0.15 seconds
+      
+
+79         %binorm(n = 50, sims = 5, rho = 0.2, plot = &plot);
+1         +title 'Plot of y vs. x';
+2         +title2 'n=50, X~N(0, 1), Y~N(0, 1), corr(x, y) = 0.2';
+3         +PROC SGPLOT DATA=binorm;
+4         +SCATTER X=x Y=y;
+5         +BY simnum;
+6         +run;
+
+NOTE: The data set WORK.BINORM has 250 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: Listing image output written to ./ods_output/sgplot9.svg.
+NOTE: Listing image output written to ./ods_output/sgplot10.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.15 seconds
+      cpu time            0.15 seconds
+      
+
+80
+81         * compare with the scatter plots between correlation is 0 or 0.2.
+82         When correlation is 0, it looks like there is no relationship between x and y.
+83         When correlation is 0.2, though it still looks like a random pattern,
+84         the relationship between x and y is closer than when correlation is 0.
+85

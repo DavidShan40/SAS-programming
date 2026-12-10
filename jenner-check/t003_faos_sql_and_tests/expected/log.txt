@@ -1,0 +1,241 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* small deterministic sample of the FAOS and BASELINE tables the script reads */
+5          libname mylib "./";
+NOTE: Library MYLIB assigned path=./.
+6          data mylib.baseline;
+7            do Patient_ID = 1 to 20;
+8              Triage_DT = '01JAN2019'd + Patient_ID * 3;
+9              output;
+10           end;
+11           format Triage_DT date9.;
+12         run;
+
+NOTE: The data set MYLIB.BASELINE has 20 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+13         data mylib.faos;
+14           do Patient_ID = 1 to 20;
+15             length TreatmentGroup $7;
+16             if mod(Patient_ID, 2) = 0 then TreatmentGroup = 'Physio';
+17             else TreatmentGroup = 'Control';
+18             base = 40 + mod(Patient_ID * 7, 23);
+19             do Month = 0, 6;
+20               Assessment_DT = '01JAN2019'd + Patient_ID * 3 + Month * 30 + 2;
+21               FAOS = base + Month / 6 * (4 + mod(Patient_ID * 5, 9)) * (1 + (TreatmentGroup = 'Physio') * 0.8);
+22               if Patient_ID = 7 and Month = 6 then FAOS = .;
+23               if Patient_ID = 12 and Month = 0 then Assessment_DT = '01JAN2019'd;
+24               if Patient_ID = 15 and Month = 6 then Assessment_DT = '01JAN2019'd + Patient_ID * 3 + 1;
+25               output;
+26             end;
+27           end;
+28           drop base;
+29           format Assessment_DT date9.;
+30         run;
+
+NOTE: The data set MYLIB.FAOS has 40 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+31
+32         *2;
+33         %let path=./;
+34         libname mylib "&path.";
+NOTE: Library MYLIB assigned path=./.
+35
+36         *2 a;
+37         title "2a: total number of patients with at least one row in the FAOS table";
+38         footnote "503 patients";
+39         PROC SQL;
+40         select count(distinct Patient_ID) as num_patients from mylib.faos;
+41         run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+42         * 503 patients;
+43
+44         * 2.b);
+45         title "2b: any patients in the FAOS table without an entry in the BASELINE table";
+46         footnote "no patients in the FAOS table without an entry in the BASELINE table.";
+47         PROC SQL;
+48         select count(DISTINCT faos.Patient_ID) as num_patients_noentry
+49         from mylib.faos as faos
+50         left join mylib.BASELINE as base
+51         on faos.Patient_ID = base.Patient_ID
+52         WHERE base.Patient_ID is NULL;
+53         run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+54         * no patients in the FAOS table without an entry in the BASELINE table.;
+55
+56         * 2 c);
+57         title "2c: number of patients in each treatment group with an observation in the BASELINE table but no
+58         non-missing 6-month value in the FAOS table";
+59         footnote "number of people with FAO missing, for each group there is one record.";
+60         PROC SQL;
+61         select faos.TreatmentGroup, count(distinct faos.Patient_ID) as num_FAO_missing
+62         from mylib.faos as faos
+63         left join mylib.BASELINE as base
+64         on faos.Patient_ID = base.Patient_ID
+65         WHERE faos.FAOS is NULL
+66         Group by faos.TreatmentGroup;
+67         run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+68         * number of people with FAO missing, for each group there is one record;
+69
+70         * 2e;
+71         title "2e: every row in the FAOS table where an Assessment_DT is less than the Triage_DT for a given patient";
+72         footnote "totally 5 records with error";
+73         PROC SQL;
+74         select faos.Patient_ID, base.Triage_DT, faos.Assessment_DT, faos.month
+75         from mylib.faos as faos
+76         left join mylib.BASELINE as base
+77         on faos.Patient_ID = base.Patient_ID
+78         where faos.Assessment_DT < base.Triage_DT;
+79
+80         * 2f;
+81         title "2f: A count of the number of patients who have an inconsistency in the order of their Month and Assessment_DT variables in the FAOS table";
+82         footnote "totally 5 records with error";
+83         PROC SQL;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+84         select count(unique faos.Patient_ID) as count_ID
+85         from mylib.faos as faos
+86         full join mylib.faos as faos_2 on faos.Patient_ID = faos_2.Patient_ID
+87         where faos.month < faos_2.month and faos.Assessment_DT > faos_2.Assessment_DT;
+88         run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+89
+90         * 2g;
+91         title "2g: Table for A count of the number of patients who have an inconsistency in the order of their Month and Assessment_DT variables in the FAOS table";
+92         footnote "all records for patients with inconsistency error";
+93         PROC SQL;
+94         select Patient_ID, Month, Assessment_DT from mylib.faos
+95         where Patient_ID in
+96         	(select faos.Patient_ID
+97         	from mylib.faos as faos
+98         	full join mylib.faos as faos_2 on faos.Patient_ID = faos_2.Patient_ID
+99         	where faos.month < faos_2.month and faos.Assessment_DT > faos_2.Assessment_DT)
+100        order by Patient_ID, Assessment_DT;
+101        run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+102
+103        * 3a);
+104        proc sql;
+105        create table FAOS as
+106        select faos_1.Patient_ID, faos_1.TreatmentGroup, faos_1.FAOS as FAOS_baseline, faos_2.FAOS as FAOS_6, (faos_2.FAOS - faos_1.FAOS) as change_FAOS
+107        from mylib.faos as faos_1
+108        full outer join (select * from mylib.faos
+109        	where Month = 6) as faos_2 on faos_1.Patient_ID = faos_2.Patient_ID
+110        where faos_1.Month = 0;
+111        run;
+NOTE: Table WORK.FAOS created, with 20 rows and 5 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+112
+113
+114        * 3b);
+115        proc corr data=FAOS plots=matrix(histogram) PEARSON;
+116        var FAOS_baseline FAOS_6 change_FAOS;
+117        run;
+NOTE: PROCEDURE CORR used (Total process time):
+      real time           0.18 seconds
+      cpu time            0.16 seconds
+      
+
+118
+119        * 3c);
+120        proc ttest data=FAOS;
+121            var FAOS_6 change_FAOS;
+122            class TreatmentGroup;
+123        run;
+NOTE: PROCEDURE TTEST used (Total process time):
+      real time           0.55 seconds
+      cpu time            0.55 seconds
+      
+
+124
+125        * 3d);
+126        *6-month FAOS: for F test for equality of variances is significant (p=0.0223) so we would
+127         reject equality of variances and use the Satterthwaite method
+128         for unequal variances (p=0.0343). This test is valid with unequal variances
+129         but still assumes the data is approximately normal in each group.
+130         (support assumptions of approximate normality, valid with unequal variance);
+131
+132        *"6-month change in FAOS: for F test for equality of variances is not significant
+133        (p = 0.5201) so we would support equality of variances and use the pooled method
+134        (p = 0.1296). This test rejected the data is approximately normal in each group.
+135        (reject assumptions of approximate normality, reject assumption of unequal variance)";
+136
+137        * 3e);
+138        proc npar1way data=FAOS WILCOXON;
+139            var change_FAOS;
+140            class TreatmentGroup;
+141        run;
+NOTE: PROCEDURE NPAR1WAY used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+142        * two-sided p-values: 0.0670, 0.1339;
+143
+144        * 3f);
+145        proc mixed data=FAOS;
+146        class TreatmentGroup;
+147        model change_FAOS= FAOS_baseline TreatmentGroup/ htype=2;*adjusted test;
+148        lsmeans TreatmentGroup / DIFF;
+149        run;
+NOTE: PROCEDURE MIXED used (Total process time):
+      real time           0.19 seconds
+      cpu time            0.19 seconds
+      
+
+150        * the estimated adjusted difference between treatment groups, Control and Physio
+151        is 13.7502. The two-sided p-value is 0.0363.
+152        *Physiotherapy appears to have worsened the treatment because Least Squares Means for
+153        the Physiotherapy group is worsened than the control group.
+154
+155
+156
+157
+158
+159
+160
+161
+162
+163
+164
+165
+166
+167
+168

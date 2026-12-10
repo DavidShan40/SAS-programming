@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-10T06:34:00.291587Z",
+  "_captured_run_id": "r_839b580b9e3c40779a3d72dae08fd887",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: PROCEDURE TTEST used (Total process time):",
+    "NOTE: PROCEDURE NPAR1WAY used (Total process time):",
+    "NOTE: PROCEDURE MIXED used (Total process time):"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
